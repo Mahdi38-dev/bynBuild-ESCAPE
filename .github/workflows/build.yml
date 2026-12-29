@@ -1,0 +1,26 @@
+name: Build THE ESCAPE APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Export Android APK
+        shell: bash
+        run: |
+          mkdir -p build
+          godot --headless --verbose --path . --export-debug "Android" build/THE_ESCAPE.apk
+          test -s build/THE_ESCAPE.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: THE-ESCAPE-Android-APK
+          path: build/THE_ESCAPE.apk
+          if-no-files-found: error
